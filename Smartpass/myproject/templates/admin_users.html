@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-0">User Management</h1>
+            <p class="text-muted">Manage system users and their account status</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'add_user' %}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+                <i class="fas fa-user-plus me-1"></i> Add User Form
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">User Details</th>
+                            <th>Role & Status</th>
+                            <th>Additional Info</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_obj in users_list %}
+                        <tr>
+                            <td class="ps-4" style="width: 30%;">
+                                <div class="d-flex align-items-center py-2">
+                                    <div class="user-avatar bg-soft-primary text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" style="width: 45px; height: 45px; flex-shrink: 0;">
+                                        {{ user_obj.fullname|first|upper }}
+                                    </div>
+                                    <div class="text-truncate">
+                                        <div class="fw-bold text-dark text-truncate">{{ user_obj.fullname }}</div>
+                                        <div class="text-muted small text-truncate">{{ user_obj.email }}</div>
+                                        <div class="text-muted small">{{ user_obj.phone }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="width: 20%;">
+                                <div class="mb-1">
+                                    <span class="badge bg-light text-dark border rounded-pill px-3">{{ user_obj.role|capfirst }}</span>
+                                </div>
+                                {% if user_obj.status == 'active' %}
+                                <span class="badge bg-success rounded-pill px-3">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger rounded-pill px-3">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td style="width: 30%;">
+                                <div class="small">
+                                    {% if user_obj.role == 'student' %}
+                                        <div class="text-dark"><strong>College:</strong> {{ user_obj.college_name }}</div>
+                                        <div class="text-muted text-truncate"><strong>ID:</strong> {{ user_obj.student_id_number }}</div>
+                                    {% elif user_obj.role == 'staff' %}
+                                        <div class="text-dark"><strong>College:</strong> {{ user_obj.college_name }}</div>
+                                        <div class="text-muted"><strong>Position:</strong> {{ user_obj.position }}</div>
+                                    {% elif user_obj.role == 'rto' %}
+                                        <div class="text-dark"><strong>Place:</strong> {{ user_obj.rto_place }}</div>
+                                    {% elif user_obj.role == 'conductor' %}
+                                        <div class="text-dark"><strong>Bus:</strong> {{ user_obj.vehicle_name }}</div>
+                                        <div class="text-muted text-truncate" style="max-width: 200px;"><strong>Route:</strong> {{ user_obj.route }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-end pe-4" style="width: 20%;">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'admin_user_edit' user_obj.id %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'admin_toggle_user_status' user_obj.id %}" class="btn {% if user_obj.status == 'active' %}btn-outline-warning{% else %}btn-outline-success{% endif %} btn-sm rounded-pill px-3">
+                                        {% if user_obj.status == 'active' %}Deactivate{% else %}Activate{% endif %}
+                                    </a>
+                                    <form method="POST" action="{% url 'admin_user_delete' user_obj.id %}" onsubmit="return confirm('Are you sure you want to permanently delete user {{ user_obj.fullname }}?');" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div class="opacity-50">
+                                    <i class="fas fa-users-slash fa-3x mb-3"></i>
+                                    <p class="lead mb-0">No users found</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-link text-decoration-none text-muted p-0">
+            <i class="fas fa-arrow-left me-1"></i> Return to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+    .bg-soft-primary { background-color: rgba(13, 110, 253, 0.1); }
+    .rounded-4 { border-radius: 1rem !important; }
+    .dropdown-menu-item:active { background-color: var(--primary); }
+</style>
+{% endblock %}

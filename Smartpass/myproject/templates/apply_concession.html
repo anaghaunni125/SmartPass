@@ -1,0 +1,375 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Apply Concession{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+<div class="form-wrapper">
+
+<div class="card glass border-0 rounded-4 shadow-lg overflow-hidden">
+
+<!-- HEADER -->
+
+<div class="card-header form-header text-center border-0">
+
+<h2 class="fw-bold text-white mb-1">
+<i class="fas fa-id-card me-2 text-accent"></i>
+Travel Concession Request
+</h2>
+
+<p class="text-muted small mb-0">
+Select your route and upload ID proof
+</p>
+
+</div>
+
+
+<div class="card-body p-4 p-md-5">
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+{% if routes %}
+
+<div class="form-group mb-4">
+
+<label class="form-label form-label-modern">
+<i class="fas fa-route me-2"></i>
+Select Route
+</label>
+
+<select name="route_id"
+class="form-select form-control-modern"
+id="routeSelect"
+required
+onchange="fillRoute(this)">
+
+<option value="">Choose your bus route</option>
+
+{% for route in routes %}
+
+<option value="{{ route.id }}"
+data-source="{{ route.source }}"
+data-dest="{{ route.destination }}"
+data-dist="{{ route.distance }}">
+
+{{ route.source }} → {{ route.destination }} ({{ route.distance }} km)
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+{% endif %}
+
+
+<div class="form-group mb-4">
+
+<label class="form-label form-label-modern">
+<i class="fas fa-location-dot me-2"></i>
+Source Location
+</label>
+
+<input
+type="text"
+name="source"
+id="srcField"
+class="form-control form-control-modern"
+placeholder="Enter starting location"
+required>
+
+</div>
+
+
+<div class="form-group mb-4">
+
+<label class="form-label form-label-modern">
+<i class="fas fa-map-marker-alt me-2"></i>
+Destination
+</label>
+
+<input
+type="text"
+name="destination"
+id="dstField"
+class="form-control form-control-modern"
+placeholder="Enter destination"
+required>
+
+</div>
+
+
+<div class="form-group mb-4">
+
+<label class="form-label form-label-modern">
+<i class="fas fa-road me-2"></i>
+Distance (km)
+</label>
+
+<input
+type="number"
+step="0.1"
+name="distance"
+id="distField"
+class="form-control form-control-modern"
+placeholder="Example: 15.5"
+required>
+
+</div>
+
+
+<div class="form-group mb-4">
+
+<label class="form-label form-label-modern">
+<i class="fas fa-id-badge me-2"></i>
+College ID Proof
+</label>
+
+<input
+type="file"
+name="id_proof"
+class="form-control form-control-modern"
+required
+accept="image/*">
+
+<small class="form-hint">
+Upload a clear image of your college ID card
+</small>
+
+</div>
+
+<hr class="border-white opacity-10 my-4">
+
+<!-- OPTIONAL SECOND ROUTE -->
+<div id="route2-container" class="d-none">
+    <h5 class="text-accent fw-bold mb-4">Second Route (Optional)</h5>
+    
+    {% if routes %}
+    <div class="form-group mb-4">
+        <label class="form-label form-label-modern">
+            <i class="fas fa-route me-2"></i>
+            Select Route 2
+        </label>
+        <select name="route_id_2" class="form-select form-control-modern" onchange="fillRoute2(this)">
+            <option value="">Choose your second bus route</option>
+            {% for route in routes %}
+            <option value="{{ route.id }}"
+                    data-source="{{ route.source }}"
+                    data-dest="{{ route.destination }}"
+                    data-dist="{{ route.distance }}">
+                {{ route.source }} → {{ route.destination }} ({{ route.distance }} km)
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endif %}
+
+    <div class="form-group mb-4">
+        <label class="form-label form-label-modern">Source Location 2</label>
+        <input type="text" name="source2" id="srcField2" class="form-control form-control-modern" placeholder="Starting location for route 2">
+    </div>
+
+    <div class="form-group mb-4">
+        <label class="form-label form-label-modern">Destination 2</label>
+        <input type="text" name="destination2" id="dstField2" class="form-control form-control-modern" placeholder="Destination for route 2">
+    </div>
+
+    <div class="form-group mb-4">
+        <label class="form-label form-label-modern">Distance 2 (km)</label>
+        <input type="number" step="0.1" name="distance2" id="distField2" class="form-control form-control-modern" placeholder="Distance for route 2">
+    </div>
+</div>
+
+<button type="button" id="add-route-btn" class="btn btn-outline w-100 mb-4" onclick="showRoute2()" style="border-style: dashed; border-width: 2px;">
+    <i class="fas fa-plus-circle me-2"></i> Add Second Route (Optional)
+</button>
+
+
+<!-- INFO BOX -->
+
+<div class="info-box mb-4">
+
+<i class="fas fa-info-circle me-2 text-primary"></i>
+
+<span>
+Your request will be verified by college staff before approval.
+</span>
+
+</div>
+
+
+<!-- BUTTONS -->
+
+<div class="form-actions">
+
+<a href="{% url 'dashboard' %}" class="btn btn-cancel">
+
+Cancel
+
+</a>
+
+<button type="submit" class="btn btn-apply">
+
+Apply Now
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+</div>
+</div>
+</div>
+
+
+<style>
+
+/* FORM WRAPPER */
+
+.form-wrapper{
+max-width:600px;
+margin:auto;
+}
+
+/* HEADER */
+
+.form-header{
+padding:40px 30px;
+background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(34,211,238,.2));
+}
+
+/* LABEL */
+
+.form-label-modern{
+font-size:12px;
+text-transform:uppercase;
+letter-spacing:1px;
+font-weight:700;
+color:#e5e7eb;
+margin-bottom:6px;
+}
+
+/* INPUTS */
+
+.form-control-modern{
+background:rgba(15,23,42,.7);
+border:1px solid rgba(255,255,255,.08);
+color:white;
+border-radius:10px;
+padding:12px 14px;
+}
+
+.form-control-modern:focus{
+border-color:var(--accent);
+box-shadow:0 0 0 2px rgba(99,102,241,.25);
+background:rgba(15,23,42,.9);
+color:white;
+}
+
+/* SELECT */
+
+.form-select{
+background:rgba(15,23,42,.7);
+color:white;
+}
+
+/* FILE */
+
+.form-hint{
+font-size:12px;
+color:#9ca3af;
+margin-top:5px;
+display:block;
+}
+
+/* INFO BOX */
+
+.info-box{
+padding:14px 16px;
+border-radius:10px;
+background:rgba(59,130,246,.1);
+border:1px solid rgba(59,130,246,.2);
+font-size:13px;
+color:#cbd5f5;
+display:flex;
+align-items:center;
+}
+
+/* BUTTONS */
+
+.form-actions{
+display:flex;
+gap:12px;
+margin-top:10px;
+}
+
+.btn-cancel{
+flex:1;
+padding:12px;
+border-radius:10px;
+background:rgba(255,255,255,.05);
+color:#9ca3af;
+text-align:center;
+}
+
+.btn-apply{
+flex:1;
+padding:12px;
+border-radius:10px;
+font-weight:700;
+background:linear-gradient(135deg,#6366f1,#4f46e5);
+border:none;
+color:white;
+}
+
+.btn-apply:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 18px rgba(99,102,241,.4);
+}
+
+/* ACCENT */
+
+.text-accent{
+color:var(--accent);
+}
+
+</style>
+
+
+<script>
+
+function fillRoute(sel){
+    const opt=sel.options[sel.selectedIndex];
+    if(opt.value){
+        document.getElementById('srcField').value=opt.dataset.source;
+        document.getElementById('dstField').value=opt.dataset.dest;
+        document.getElementById('distField').value=opt.dataset.dist;
+    }
+}
+
+function showRoute2() {
+    document.getElementById('route2-container').classList.remove('d-none');
+    document.getElementById('add-route-btn').classList.add('d-none');
+}
+
+function fillRoute2(sel) {
+    const opt=sel.options[sel.selectedIndex];
+    if(opt.value){
+        document.getElementById('srcField2').value=opt.dataset.source;
+        document.getElementById('dstField2').value=opt.dataset.dest;
+        document.getElementById('distField2').value=opt.dataset.dist;
+    } else {
+        document.getElementById('srcField2').value='';
+        document.getElementById('dstField2').value='';
+        document.getElementById('distField2').value='';
+    }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-start mb-5">
+        <div>
+            <h1 class="fw-bold mb-0">Reports & Analytics</h1>
+            <p class="text-muted">System-wide usage, revenue, and concession data</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-link text-muted text-decoration-none">
+            <i class="fas fa-arrow-left me-1"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white p-4">
+                <i class="fas fa-user-graduate fa-2x opacity-50 mb-3"></i>
+                <h2 class="fw-bold mb-1">{{ smartpass_holders }}</h2>
+                <p class="opacity-75 small mb-0">Students Using SmartPass</p>
+                <p class="opacity-50 small mb-0">out of {{ total_students }} registered</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white p-4">
+                <i class="fas fa-rupee-sign fa-2x opacity-50 mb-3"></i>
+                <h2 class="fw-bold mb-1">₹{{ total_revenue|floatformat:2 }}</h2>
+                <p class="opacity-75 small mb-0">Total Revenue</p>
+                <p class="opacity-50 small mb-0">₹{{ today_revenue|floatformat:2 }} today</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-info text-white p-4">
+                <i class="fas fa-bus fa-2x opacity-50 mb-3"></i>
+                <h2 class="fw-bold mb-1">{{ total_transactions }}</h2>
+                <p class="opacity-75 small mb-0">Total Travel Trips</p>
+                <p class="opacity-50 small mb-0">{{ today_transactions }} trips today</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-warning text-dark p-4">
+                <i class="fas fa-wallet fa-2x opacity-50 mb-3"></i>
+                <h2 class="fw-bold mb-1">₹{{ total_recharges|floatformat:2 }}</h2>
+                <p class="opacity-50 small mb-0">Total Recharges</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Application Status Breakdown -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-3 border-0">
+                    <h5 class="mb-0 fw-bold">Concession Application Status</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-bold">Approved</span>
+                            <span class="small text-success fw-bold">{{ apps_approved }}</span>
+                        </div>
+                        <div class="progress rounded-pill" style="height: 10px;">
+                            <div class="progress-bar bg-success" style="width: {% if apps_approved %}{{ apps_approved|add:apps_pending|add:apps_rejected|add:apps_verified }}{% else %}1{% endif %}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-bold">Verified (Awaiting RTO)</span>
+                            <span class="small text-info fw-bold">{{ apps_verified }}</span>
+                        </div>
+                        <div class="progress rounded-pill" style="height: 10px;">
+                            <div class="progress-bar bg-info" style="width: {% if apps_verified %}80{% else %}0{% endif %}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-bold">Pending</span>
+                            <span class="small text-warning fw-bold">{{ apps_pending }}</span>
+                        </div>
+                        <div class="progress rounded-pill" style="height: 10px;">
+                            <div class="progress-bar bg-warning" style="width: {% if apps_pending %}60{% else %}0{% endif %}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-bold">Rejected</span>
+                            <span class="small text-danger fw-bold">{{ apps_rejected }}</span>
+                        </div>
+                        <div class="progress rounded-pill" style="height: 10px;">
+                            <div class="progress-bar bg-danger" style="width: {% if apps_rejected %}40{% else %}0{% endif %}%"></div>
+                        </div>
+                    </div>
+                    <hr class="opacity-10 mt-4 mb-3">
+                    <div class="row row-cols-2 g-3">
+                        <div class="col text-center p-3 bg-light rounded-3">
+                            <div class="fw-bold fs-4 text-success">{{ apps_approved }}</div>
+                            <div class="small text-muted">Active Passes</div>
+                        </div>
+                        <div class="col text-center p-3 bg-light rounded-3">
+                            <div class="fw-bold fs-4 text-warning">{{ apps_pending }}</div>
+                            <div class="small text-muted">Pending Review</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7-Day Travel Table -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-3 border-0">
+                    <h5 class="mb-0 fw-bold">Daily Travel (Last 7 Days)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">Date</th>
+                                    <th>Trips</th>
+                                    <th class="text-end pe-4">Revenue (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for day in daily_travel %}
+                                <tr>
+                                    <td class="ps-4 fw-bold">{{ day.day }}</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border rounded-pill px-2">{{ day.count }} trip{% if day.count != 1 %}s{% endif %}</span>
+                                    </td>
+                                    <td class="text-end pe-4 fw-bold {% if day.revenue > 0 %}text-success{% else %}text-muted{% endif %}">
+                                        ₹{{ day.revenue|floatformat:2 }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Travel Transactions -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white py-3 border-0">
+            <h5 class="mb-0 fw-bold">Recent Travel Transactions</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Student</th>
+                            <th>Email</th>
+                            <th>Amount Deducted</th>
+                            <th class="text-end pe-4">Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in recent_travel %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold">{{ txn.user.fullname }}</div>
+                            </td>
+                            <td class="text-muted small">{{ txn.user.email }}</td>
+                            <td class="fw-bold text-danger">-₹{{ txn.amount }}</td>
+                            <td class="text-end pe-4 text-muted small">{{ txn.timestamp|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted opacity-50">
+                                No travel transactions recorded yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-4 { border-radius: 1.25rem !important; }
+</style>
+{% endblock %}

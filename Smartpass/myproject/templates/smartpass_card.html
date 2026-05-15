@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}My SmartPass Card{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        perspective: 1000px;
+    }
+
+    .smart-card {
+        width: 450px;
+        height: 280px;
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+        border-radius: 20px;
+        position: relative;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        padding: 25px;
+        color: white;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    /* Glossy effect */
+    .smart-card::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        z-index: 10;
+    }
+
+    .logo-area h2 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin: 0;
+        background: linear-gradient(to right, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .logo-area p {
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        opacity: 0.7;
+        margin-top: 2px;
+    }
+
+    .chip {
+        width: 45px;
+        height: 35px;
+        background: linear-gradient(135deg, #fde047, #ca8a04);
+        border-radius: 6px;
+        position: relative;
+    }
+
+    .chip::after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        right: 5px;
+        bottom: 5px;
+        border: 1px solid rgba(0,0,0,0.2);
+        border-radius: 4px;
+    }
+
+    .card-body {
+        display: flex;
+        gap: 20px;
+        z-index: 10;
+    }
+
+    .photo-area img {
+        width: 90px;
+        height: 110px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .info-area {
+        flex: 1;
+    }
+
+    .info-item {
+        margin-bottom: 8px;
+    }
+
+    .info-label {
+        font-size: 0.55rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.6;
+        margin-bottom: 1px;
+    }
+
+    .info-value {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #e2e8f0;
+    }
+
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        z-index: 10;
+    }
+
+    .pass-id {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 1.2rem;
+        letter-spacing: 3px;
+        font-weight: 700;
+        color: #f1f5f9;
+    }
+
+    .qr-area img {
+        width: 65px;
+        height: 65px;
+        background: white;
+        padding: 4px;
+        border-radius: 6px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    .btn-print {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--primary);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 2rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+    .btn-print:hover { transform: translateY(-3px); }
+
+    @media print {
+        header, .btn-print, .btn, nav { display: none !important; }
+        body { background: white; }
+        .card-container { min-height: auto; padding: 20px; }
+        .smart-card { box-shadow: none; border: 1px solid #ddd; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+
+    @media (max-width: 500px) {
+        .smart-card { width: 95%; height: auto; padding: 20px; }
+        .card-body { flex-direction: column-reverse; gap: 10px; }
+        .qr-area img { width: 50px; height: 50px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card-container">
+    <div class="smart-card">
+        <div class="card-header">
+            <div class="logo-area">
+                <h2>SMARTPASS</h2>
+                <p>Digital Travel Concession</p>
+            </div>
+            <div class="chip"></div>
+        </div>
+
+        <div class="card-body">
+            <div class="photo-area">
+                {% if app.student.profile %}
+                    <img src="{{ app.student.profile.url }}" alt="Profile Photo">
+                {% else %}
+                    <div style="width: 90px; height: 110px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 2px solid rgba(255,255,255,0.2);">
+                        {{ app.student.fullname|slice:":1" }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="info-area">
+                <div class="info-item">
+                    <div class="info-label">Name of Scholar</div>
+                    <div class="info-value">{{ app.student.fullname }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">College / Institution</div>
+                    <div class="info-value">{{ app.student.college_name }}</div>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div class="info-item">
+                        <div class="info-label">Student ID</div>
+                        <div class="info-value">{{ app.student.student_id_number }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Valid Routes</div>
+                        <div class="info-value">
+                            {{ app.source|slice:":3" }}-{{ app.destination|slice:":3" }}
+                            {% if app.source2 %}
+                            | {{ app.source2|slice:":3" }}-{{ app.destination2|slice:":3" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <div class="id-area">
+                <div class="info-label" style="opacity: 0.8; color: #93c5fd;">Unique Pass Identification</div>
+                <div class="pass-id">{{ app.pass_id }}</div>
+            </div>
+            <div class="qr-area">
+                {% if app.qr_code %}
+                    <img src="{{ app.qr_code.url }}" alt="QR Code">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<button onclick="window.print()" class="btn-print">
+    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+    Download / Print Card
+</button>
+{% endblock %}

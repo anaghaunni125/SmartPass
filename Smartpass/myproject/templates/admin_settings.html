@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="mb-5">
+                <h1 class="fw-bold mb-0">System Settings</h1>
+                <p class="text-muted">Configure global fares and concession rates</p>
+            </div>
+
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white p-4">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-sliders-h me-2"></i>Fare Configurations</h5>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Standard Fare (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">₹</span>
+                                <input type="number" step="0.5" name="standard_fare" class="form-control form-control-lg border-start-0" 
+                                       value="{{ settings.standard_fare }}" required>
+                            </div>
+                            <small class="text-muted mt-2 d-block">Base fare for all users without concessions.</small>
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="form-label fw-bold text-dark">Student Concession Rate (%)</label>
+                            <div class="input-group">
+                                <input type="number" step="1" name="concession_rate" class="form-control form-control-lg border-end-0" 
+                                       value="{{ settings.concession_rate }}" required>
+                                <span class="input-group-text bg-light border-start-0">%</span>
+                            </div>
+                            <small class="text-muted mt-2 d-block">Percentage discount applied for verified students with SmartPass.</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold shadow-sm">
+                                <i class="fas fa-save me-2"></i> Save Global Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer bg-light border-0 p-4">
+                    <div class="d-flex align-items-center text-muted small">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <span>Changes made here will take effect immediately for all new travel transactions.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-link text-decoration-none text-muted">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-4 { border-radius: 1.5rem !important; }
+    .input-group-text { border-radius: 0.75rem !important; }
+    .form-control { border-radius: 0.75rem !important; }
+</style>
+{% endblock %}

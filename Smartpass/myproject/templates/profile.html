@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Profile{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="card glass border-0 rounded-4 shadow-2xl p-4 p-md-5">
+        <h2 class="mb-5 text-white fw-bold text-center">
+            <i class="fas fa-user-circle text-accent me-3"></i> Profile Management
+            <span class="d-block small text-muted mt-2 fw-normal" style="font-size: 0.9rem;">{{ user.get_role_display|default:user.role|title }} Account</span>
+        </h2>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="text-center mb-5">
+                <div class="position-relative d-inline-block">
+                    {% if user.profile %}
+                        <img src="{{ user.profile.url }}" style="width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary); padding: 5px; background: rgba(255,255,255,0.05);">
+                    {% else %}
+                        <div style="width: 140px; height: 140px; border-radius: 50%; background: linear-gradient(45deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; color: white; border: 4px solid rgba(255,255,255,0.1); margin: 0 auto;">
+                            {{ user.fullname|slice:":1" }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mt-4 mx-auto" style="max-width: 320px;">
+                    <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1 mb-2">Change Picture</label>
+                    <input type="file" name="profile" class="form-control glass text-white border-0 xsmall" accept="image/*" style="background: rgba(255,255,255,0.05);">
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Full Name</label>
+                    <input type="text" name="fullname" class="form-control glass text-white border-1 rounded-3" value="{{ user.fullname }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Phone Number</label>
+                    <input type="text" name="phone" class="form-control glass text-white border-1 rounded-3" value="{{ user.phone }}" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Email Address (Readonly)</label>
+                <input type="email" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.email }}" disabled>
+            </div>
+
+            <!-- Role Specific Readonly Info -->
+            {% if user.role == 'student' %}
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">College</label>
+                        <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.college_name }}" disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Student ID</label>
+                        <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.student_id_number }}" disabled>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Course & Year</label>
+                    <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.course }} - {{ user.year_of_study }}" disabled>
+                </div>
+            {% elif user.role == 'staff' %}
+                <div class="mb-4">
+                    <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">College/Department</label>
+                    <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.college_name }}" disabled>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Position</label>
+                    <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.position }}" disabled>
+                </div>
+            {% elif user.role == 'rto' %}
+                <div class="mb-4">
+                    <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Assigned Place</label>
+                    <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.rto_place }}" disabled>
+                </div>
+            {% elif user.role == 'conductor' %}
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Vehicle</label>
+                        <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.vehicle_name }}" disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Route</label>
+                        <input type="text" class="form-control glass text-white border-1 rounded-3 opacity-50" value="{{ user.route }}" disabled>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="mb-5">
+                <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Residential Address</label>
+                <textarea name="address" class="form-control glass text-white border-1 rounded-3" rows="3" required placeholder="Enter your full address...">{{ user.address }}</textarea>
+            </div>
+
+            <div class="d-flex gap-3">
+                <a href="{% url 'dashboard' %}" class="btn glass text-muted xsmall py-3 flex-fill border-0">Discard Changes</a>
+                <button type="submit" class="btn btn-primary rounded-3 flex-fill py-3 fw-bold border-0 shadow-lg" style="background: linear-gradient(to right, #6366f1, #4f46e5);">Update Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .xsmall { font-size: 0.8rem; }
+</style>
+{% endblock %}

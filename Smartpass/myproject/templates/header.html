@@ -1,0 +1,52 @@
+<nav>
+    <a href="{% url 'home' %}" class="logo">
+        <span style="color: var(--accent);">⚡</span> SmartPass
+    </a>
+    <div class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        {% comment %} <a href="{% url 'view_routes' %}">Routes & Fares</a> {% endcomment %}
+        
+        {% if user.is_authenticated %}
+            <!-- Universal Link -->
+            {% comment %} <a href="{% url 'dashboard' %}">Dashboard</a> {% endcomment %}
+
+            {% if user.role == 'student' %}
+                <a href="{% url 'notifications' %}" class="notification-nav">
+                    Notifications
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'apply_concession' %}">Apply Concession</a>
+                <a href="{% url 'view_smartpass' %}">My SmartPass</a>
+
+                <a href="{% url 'recharge_wallet' %}">Wallet</a>
+                <a href="{% url 'travel_history' %}">Travel History</a>
+            {% elif user.role == 'staff' %}
+                <a href="{% url 'staff_dashboard' %}">Dashboard</a>
+                <a href="{% url 'staff_verify_applications' %}">Verify Applications</a>
+            {% elif user.role == 'rto' %}
+                <a href="{% url 'rto_dashboard' %}">Dashboard</a>
+                <a href="{% url 'rto_verify_list' %}">Review Concessions</a>
+            {% elif user.role == 'conductor' %}
+                <a href="{% url 'conductor_home' %}">Conductor Home</a>
+                <a href="{% url 'conductor_dashboard' %}">Validate Pass</a>
+                <a href="{% url 'travel_history' %}">View History</a>
+
+            {% elif user.is_superuser or user.role == 'admin' %}
+                <a href="{% url 'admin_dashboard' %}">Admin Home</a>
+                {% comment %} <a href="{% url 'dashboard' %}">Dashboard</a> {% endcomment %}
+                <a href="{% url 'admin_user_list' %}">Users</a>
+                <a href="{% url 'admin_route_list' %}">Routes</a>
+                <a href="{% url 'admin_wallet_management' %}">Wallets</a>
+                <a href="{% url 'admin_reports' %}">Reports</a>
+            {% endif %}
+            
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; margin-left: 0.5rem;">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}" class="btn btn-primary">Get Started</a>
+        {% endif %}
+    </div>
+</nav>

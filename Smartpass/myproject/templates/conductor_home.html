@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- PORTAL BACKGROUND INFRASTRUCTURE -->
+<div class="portal-background" style="background-image: url('{% static 'img/conductor_bg.png' %}');">
+    <div class="portal-overlay"></div>
+    <!-- DECORATIVE ORBS -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
+<div class="container py-5 min-vh-100 d-flex flex-column justify-content-center position-relative">
+    
+    <!-- WELCOME HERO -->
+    <div class="text-center mb-5 animate-hero">
+        <div class="d-inline-flex align-items-center glass-tag px-4 py-2 rounded-pill mb-4 shadow-sm">
+            <i class="fas fa-id-badge text-accent me-2"></i>
+            <span class="text-white small fw-bold text-uppercase tracking-widest">Conductor Authorization Active</span>
+        </div>
+        <br><br>
+        <h1 class="display-2 fw-black text-white mb-2">
+            Welcome, <span class="text-gradient">{{ request.user.fullname|default:"Conductor" }}</span>
+        </h1>
+        <br>   
+        <div class="d-flex justify-content-center gap-4 mt-3">
+            <div class="info-pill">
+                <i class="fas fa-route text-primary"></i> 
+                <span style="font-family:'Gill Sans', sans-serif;">{{ request.user.route|default:"Omnibus Route" }}</span>
+            </div>
+            <div class="info-pill">
+                <i class="fas fa-bus text-accent"></i> 
+                <span style="font-family:'Gill Sans', sans-serif;">{{ request.user.vehicle_name|default:"Fleet Alpha" }}</span>
+            </div>
+        </div>
+    </div>
+<br><br>
+    <!-- MAIN ABOUT CARD (LAYERED GLASS) -->
+    <div class="row justify-content-center animate-card">
+        <div class="col-lg-10">
+            <div class="main-card-wrapper p-1 rounded-4 shadow-2xl">
+                <div class="card glass-premium border-0 rounded-4 overflow-hidden">
+                    <div class="card-body p-5">
+                        <div class="row align-items-center g-5">
+                            <div class="col-md-7">
+                                <div class="section-title mb-4">
+                                    <h2 class="fw-bold text-white mb-2">The SmartPass Vision</h2>
+                                    <div class="title-underline"></div>
+                                </div>
+                                <p class="text-description mb-4">
+                                    SmartPass is more than just a digital ticket; it's a paradigm shift in urban mobility. By bridging the gap between legacy transportation and modern digital finance, we empower students with the freedom of seamless travel.
+                                </p>
+                                <p class="text-description mb-5">
+                                    Your expertise as a conductor ensures the system remains secure and reliable. Through this portal, you manage the vital flow of verification and fare reconciliation, maintaining the high standards of the SmartPass transit network.
+                                </p>
+                                {% comment %} <div class="d-flex flex-wrap gap-3">
+                                    <a href="{% url 'conductor_dashboard' %}" class="btn-portal btn-portal-primary">
+                                        <i class="fas fa-qrcode"></i> Validate SmartPass
+                                    </a>
+                                    <a href="{% url 'travel_history' %}" class="btn-portal btn-portal-outline">
+                                        <i class="fas fa-history"></i> Travel Logs
+                                    </a>
+                                </div> {% endcomment %}
+                            </div>
+                            <div class="col-md-5 d-none d-md-block">
+                                <div class="visual-accent rounded-4 p-4 text-center" style="width: 50%;">
+                                    <div class="floating-icon">
+                                        <i class="fas fa-shield-virus text-accent fa-4x mb-3"></i>
+                                    </div>
+                                    <h4 class="text-white fw-bold">Secure Infrastructure</h4>
+                                    <p class="text-muted small px-3">End-to-end encrypted verification for every single journey.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURE GRID (ALIGNED) -->
+    {% comment %} <div class="row g-4 mt-5 animate-features">
+        <div class="col-md-4">
+            <div class="glass-feature p-4 rounded-4 text-center h-100">
+                <div class="feature-icon-wrapper mb-3 mx-auto">
+                    <i class="fas fa-fingerprint text-success"></i>
+                </div>
+                <h5 class="text-white fw-bold">Verified ID</h5>
+                <p class="text-muted small mb-0">Identity confirmation through cross-referenced institutional data.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-feature p-4 rounded-4 text-center h-100">
+                <div class="feature-icon-wrapper mb-3 mx-auto">
+                    <i class="fas fa-sync text-warning"></i>
+                </div>
+                <h5 class="text-white fw-bold">Real-time Echo</h5>
+                <p class="text-muted small mb-0">Instantaneous wallet updates and transaction transparency.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-feature p-4 rounded-4 text-center h-100">
+                <div class="feature-icon-wrapper mb-3 mx-auto">
+                    <i class="fas fa-server text-info"></i>
+                </div>
+                <h5 class="text-white fw-bold">Cloud Ledger</h5>
+                <p class="text-muted small mb-0">Synchronized travel history available across the entire fleet.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER TERMINATE -->
+    <div class="text-center mt-5 pt-4 animate-footer">
+        <a href="{% url 'logout' %}" class="logout-link">
+            <i class="fas fa-sign-out-alt me-2"></i> Terminate Active Session
+        </a>
+    </div>
+</div> {% endcomment %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --jakarta: 'Plus Jakarta Sans', sans-serif;
+        --p-indigo: #6366f1;
+        --p-purple: #a855f7;
+        --text-accent: #22d3ee;
+        --glass-bg: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+        font-family: var(--jakarta);
+        background: #020617;
+        overflow-x: hidden;
+        color: #f8fafc;
+    }
+
+    .fw-black { font-weight: 800; }
+    .tracking-widest { letter-spacing: 0.25em; }
+
+    .text-gradient {
+        background: linear-gradient(135deg, #818cf8 0%, #22d3ee 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* BACKGROUND INFRASTRUCTURE */
+    .portal-background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background-size: cover;
+        background-position: center;
+    }
+    .portal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at top right, rgba(15, 23, 42, 0.4), rgba(2, 6, 23, 0.95));
+        backdrop-filter: blur(8px);
+    }
+
+    .orb {
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: -1;
+        opacity: 0.3;
+        animation: orbFloat 20s infinite alternate;
+    }
+    .orb-1 { background: var(--p-indigo); top: -100px; left: -100px; }
+    .orb-2 { background: var(--p-purple); bottom: -100px; right: -100px; animation-delay: -5s; }
+
+    @keyframes orbFloat {
+        0% { transform: scale(1) translate(0, 0); }
+        100% { transform: scale(1.2) translate(50px, 50px); }
+    }
+
+    /* GLASS COMPONENTS */
+    .glass-tag {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+    }
+
+    .glass-premium {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .main-card-wrapper {
+        background: linear-gradient(135deg, rgba(129, 140, 248, 0.2) 0%, rgba(34, 211, 238, 0.2) 100%);
+    }
+
+    .text-description {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 1.05rem;
+        line-height: 1.8;
+        font-weight: 400;
+    }
+
+    .title-underline {
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(to right, var(--p-indigo), var(--text-accent));
+        border-radius: 2px;
+    }
+
+    .visual-accent {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .floating-icon {
+        animation: floatIcon 4s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+    }
+
+    /* BUTTONS */
+    .btn-portal {
+        padding: 0.8rem 1.8rem;
+        border-radius: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.95rem;
+    }
+    .btn-portal-primary {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+    .btn-portal-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+    .btn-portal-outline {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+    .btn-portal-outline:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    /* FEATURE CARDS */
+    .glass-feature {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .glass-feature:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: translateY(-8px);
+    }
+
+    .feature-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    /* LOGOUT */
+    .logout-link {
+        color: rgba(239, 68, 68, 0.6);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        transition: all 0.3s;
+    }
+    .logout-link:hover {
+        color: #ef4444;
+        letter-spacing: 3px;
+    }
+
+    /* ANIMATIONS */
+    .animate-hero { animation: slideDown 1s cubic-bezier(0.165, 0.84, 0.44, 1); }
+    .animate-card { animation: zoomIn 1s cubic-bezier(0.165, 0.84, 0.44, 1) 0.2s backwards; }
+    .animate-features { animation: slideUp 1s cubic-bezier(0.165, 0.84, 0.44, 1) 0.4s backwards; }
+    .animate-footer { animation: fadeIn 1s ease-out 0.8s backwards; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .rounded-4 { border-radius: 2rem !important; }
+</style>
+{% endblock %}

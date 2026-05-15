@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Review Detail{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="color: var(--primary);">Application Review</h2>
+            <a href="{% url 'staff_verify_applications' %}" class="btn btn-outline">Back to List</a>
+        </div>
+
+        <!-- Student Info -->
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-bottom: 3rem;">
+            <div style="text-align: center;">
+                {% if app.student.profile %}
+                    <img src="{{ app.student.profile.url }}" style="width: 150px; height: 150px; border-radius: 1rem; object-fit: cover; border: 2px solid var(--primary);">
+                {% else %}
+                    <div style="width: 150px; height: 150px; border-radius: 1rem; background: var(--bg); display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary); font-size: 3rem;">
+                        {{ app.student.fullname|slice:":1" }}
+                    </div>
+                {% endif %}
+                <h3 style="margin-top: 1rem;">{{ app.student.fullname }}</h3>
+                <p style="color: var(--text-muted);">{{ app.student.student_id_number }}</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.3rem;">Course</label>
+                    <p>{{ app.student.course }}</p>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.3rem;">Year</label>
+                    <p>{{ app.student.year_of_study }}</p>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.3rem;">Travel Route 1</label>
+                    <p>{{ app.source }} to {{ app.destination }} ({{ app.distance }} km)</p>
+                </div>
+                {% if app.source2 %}
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.3rem;">Travel Route 2</label>
+                    <p>{{ app.source2 }} to {{ app.destination2 }} ({{ app.distance2 }} km)</p>
+                </div>
+                {% endif %}
+                <div style="grid-column: span 2;">
+                    <label style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-bottom: 0.3rem;">Address</label>
+                    <p>{{ app.student.address }}</p>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;">
+
+        <!-- Documents Section -->
+        <h3 style="margin-bottom: 1.5rem;">Verify Documents</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+            <div>
+                <p style="margin-bottom: 1rem; font-weight: 500;">1. ID Proof</p>
+                {% if app.id_proof %}
+                    <a href="{{ app.id_proof.url }}" target="_blank">
+                        <img src="{{ app.id_proof.url }}" style="width: 100%; border-radius: 0.5rem; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                    </a>
+                {% else %}
+                    <p style="color: var(--error);">No ID proof uploaded</p>
+                {% endif %}
+            </div>
+            <div>
+                <p style="margin-bottom: 1rem; font-weight: 500;">2. Enrollment Proof</p>
+                {% if app.student.enrollment_proof %}
+                    <a href="{{ app.student.enrollment_proof.url }}" target="_blank">
+                        <img src="{{ app.student.enrollment_proof.url }}" style="width: 100%; border-radius: 0.5rem; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                    </a>
+                {% else %}
+                    <p style="color: var(--error);">No enrollment proof uploaded</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if app.status == 'Pending' %}
+            <div style="background: rgba(15, 23, 42, 0.5); padding: 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.1);">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div id="rejectionSection" style="display: none; margin-bottom: 1.5rem;">
+                        <label>Reason for Rejection</label>
+                        <select name="reason" class="form-control">
+                            <option value="Invalid student ID">Invalid student ID</option>
+                            <option value="Not currently enrolled">Not currently enrolled</option>
+                            <option value="Incorrect details">Incorrect details</option>
+                            <option value="Document blurry/unreadable">Document blurry/unreadable</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" name="action" value="approve" class="btn btn-primary" style="flex: 1; background: var(--success);">Confirm & Approve</button>
+                        <button type="button" onclick="showReject()" class="btn btn-outline" style="flex: 1; border-color: var(--error); color: var(--error);">Reject Application</button>
+                    </div>
+                    
+                    <div id="rejectConfirm" style="display: none; margin-top: 1rem; text-align: center;">
+                        <button type="submit" name="action" value="reject" class="btn" style="background: var(--error); color: white; width: 100%;">Confirm Rejection</button>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 2rem; border: 1px dashed rgba(255,255,255,0.2); border-radius: 1rem;">
+                <p style="color: var(--text-muted);">Current Status: 
+                    <strong style="color: {% if app.status == 'Verified' %}var(--success){% else %}var(--error){% endif %};">{{ app.status }}</strong>
+                </p>
+                {% if app.rejection_reason %}
+                    <p style="margin-top: 0.5rem; color: var(--error);">Reason: {{ app.rejection_reason }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function showReject() {
+    document.getElementById('rejectionSection').style.display = 'block';
+    document.getElementById('rejectConfirm').style.display = 'block';
+}
+</script>
+{% endblock %}

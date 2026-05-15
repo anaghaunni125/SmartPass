@@ -1,0 +1,397 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Travel History{% endblock %}
+
+{% block content %}
+
+<div class="history-wrapper">
+
+<div class="card glass border-0 rounded-4 shadow-lg p-4 p-md-5">
+
+<h2 class="page-title">
+<i class="fas fa-history text-accent me-3"></i>
+Travel & Transaction History
+</h2>
+
+
+<!-- TAB BUTTONS -->
+
+<div class="tabs">
+
+<button class="tab-btn active" id="btn-travel" onclick="showTab('travel')">
+<i class="fas fa-bus me-2"></i>Travel History
+</button>
+
+<button class="tab-btn" id="btn-transactions" onclick="showTab('transactions')">
+<i class="fas fa-wallet me-2"></i>Transactions
+</button>
+
+</div>
+
+
+
+<!-- TRAVEL HISTORY -->
+
+<div id="travel-tab">
+
+<h5 class="section-title">
+Recent Trips
+</h5>
+
+{% if history %}
+
+<div class="table-responsive">
+
+<table class="table history-table">
+
+<thead>
+
+<tr>
+<th>Date</th>
+<th>Route</th>
+<th>Fare</th>
+<th class="text-end">Balance</th>
+</tr>
+
+</thead>
+
+
+<tbody>
+
+{% for trip in history %}
+
+<tr>
+
+<td class="text-muted small">
+{{ trip.date|date:"M d, Y H:i" }}
+</td>
+
+<td class="fw-bold">
+
+<span class="route-badge">
+<i class="fas fa-route me-2"></i>
+{{ trip.route }}
+</span>
+
+</td>
+
+<td class="fare">
+₹{{ trip.fare }}
+</td>
+
+<td class="text-end text-muted small">
+-
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<div class="empty-box">
+
+<i class="fas fa-bus fa-3x mb-3"></i>
+
+<p>
+No travel history yet
+</p>
+
+<span>
+Your trips will appear here
+</span>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+
+<!-- TRANSACTION HISTORY -->
+
+<div id="transactions-tab" style="display:none;">
+
+<h5 class="section-title">
+Wallet Transactions
+</h5>
+
+{% if transactions %}
+
+<div class="table-responsive">
+
+<table class="table history-table">
+
+<thead>
+
+<tr>
+<th>Date</th>
+<th>Type</th>
+<th class="text-end">Amount</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for tx in transactions %}
+
+<tr>
+
+<td class="text-muted small">
+{{ tx.timestamp|date:"M d, Y H:i" }}
+</td>
+
+<td>
+
+<span class="badge-type {% if tx.transaction_type == 'Recharge' %}badge-success{% else %}badge-spend{% endif %}">
+
+{% if tx.transaction_type == 'Recharge' %}
+<i class="fas fa-plus-circle me-1"></i>
+{% else %}
+<i class="fas fa-bus me-1"></i>
+{% endif %}
+
+{{ tx.transaction_type }}
+
+</span>
+
+</td>
+
+<td class="text-end fw-bold {% if tx.transaction_type == 'Recharge' %}text-success{% else %}text-danger{% endif %}">
+
+{% if tx.transaction_type == 'Recharge' %}+{% else %}-{% endif %}
+
+₹{{ tx.amount }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<div class="empty-box">
+
+<i class="fas fa-wallet fa-3x mb-3"></i>
+
+<p>
+No transactions yet
+</p>
+
+<span>
+Wallet activity will appear here
+</span>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<style>
+
+/* WRAPPER */
+
+.history-wrapper{
+max-width:1000px;
+margin:auto;
+}
+
+
+/* TITLE */
+
+.page-title{
+color:white;
+font-weight:700;
+margin-bottom:30px;
+display:flex;
+align-items:center;
+}
+
+
+/* TABS */
+
+.tabs{
+display:flex;
+gap:12px;
+margin-bottom:35px;
+}
+
+.tab-btn{
+background:rgba(255,255,255,.05);
+border:none;
+padding:10px 20px;
+border-radius:10px;
+color:#9ca3af;
+font-weight:600;
+transition:.2s;
+}
+
+.tab-btn:hover{
+background:rgba(255,255,255,.1);
+color:white;
+}
+
+.tab-btn.active{
+background:linear-gradient(135deg,#6366f1,#4f46e5);
+color:white;
+}
+
+
+/* TABLE */
+
+.history-table{
+color:white;
+}
+
+.history-table th{
+font-size:12px;
+text-transform:uppercase;
+letter-spacing:1px;
+color:#9ca3af;
+border:none;
+padding:14px 8px;
+}
+
+.history-table td{
+border:none;
+padding:16px 8px;
+}
+
+.history-table tbody tr{
+border-bottom:1px solid rgba(255,255,255,.05);
+transition:.2s;
+}
+
+.history-table tbody tr:hover{
+background:rgba(255,255,255,.04);
+}
+
+
+/* ROUTE BADGE */
+
+.route-badge{
+background:rgba(99,102,241,.15);
+padding:6px 12px;
+border-radius:20px;
+font-size:13px;
+}
+
+
+/* FARE */
+
+.fare{
+color:#22c55e;
+font-weight:700;
+}
+
+
+/* SECTION TITLE */
+
+.section-title{
+font-size:12px;
+text-transform:uppercase;
+letter-spacing:1px;
+color:var(--accent);
+margin-bottom:15px;
+}
+
+
+/* BADGES */
+
+.badge-type{
+padding:5px 12px;
+border-radius:20px;
+font-size:12px;
+}
+
+.badge-success{
+background:rgba(34,197,94,.15);
+color:#22c55e;
+}
+
+.badge-spend{
+background:rgba(239,68,68,.15);
+color:#ef4444;
+}
+
+
+/* EMPTY STATE */
+
+.empty-box{
+text-align:center;
+padding:60px 20px;
+color:#9ca3af;
+}
+
+.empty-box i{
+opacity:.25;
+}
+
+.empty-box p{
+font-weight:600;
+margin-bottom:5px;
+}
+
+.empty-box span{
+font-size:13px;
+}
+
+</style>
+
+
+
+<script>
+
+function showTab(tab){
+
+const travelTab=document.getElementById('travel-tab');
+const transTab=document.getElementById('transactions-tab');
+
+const btnTravel=document.getElementById('btn-travel');
+const btnTrans=document.getElementById('btn-transactions');
+
+if(tab==="travel"){
+
+travelTab.style.display="block";
+transTab.style.display="none";
+
+btnTravel.classList.add("active");
+btnTrans.classList.remove("active");
+
+}else{
+
+travelTab.style.display="none";
+transTab.style.display="block";
+
+btnTrans.classList.add("active");
+btnTravel.classList.remove("active");
+
+}
+
+}
+
+</script>
+
+{% endblock %}

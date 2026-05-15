@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - RTO Final Approval{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="color: var(--primary);">Final RTO Approval</h2>
+            <a href="{% url 'rto_verify_list' %}" class="btn btn-outline">Back to List</a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <!-- Left: Student Detail -->
+            <div style="background: rgba(15, 23, 42, 0.3); padding: 1.5rem; border-radius: 1rem;">
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--accent);">Student Information</h3>
+                <p><strong>Name:</strong> {{ app.student.fullname }}</p>
+                <p><strong>College:</strong> {{ app.student.college_name }}</p>
+                <p><strong>ID:</strong> {{ app.student.student_id_number }}</p>
+                <p><strong>Course:</strong> {{ app.student.course }} ({{ app.student.year_of_study }})</p>
+            </div>
+
+            <!-- Right: Route Detail -->
+            <div style="background: rgba(15, 23, 42, 0.3); padding: 1.5rem; border-radius: 1rem;">
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--accent);">Route Information</h3>
+                <div style="margin-bottom: 1rem;">
+                    <p class="mb-1"><strong>Route 1:</strong> {{ app.source }} to {{ app.destination }}</p>
+                    <p class="small text-muted">Distance: {{ app.distance }} KM</p>
+                </div>
+                {% if app.source2 %}
+                <div style="margin-bottom: 1rem;">
+                    <p class="mb-1"><strong>Route 2:</strong> {{ app.source2 }} to {{ app.destination2 }}</p>
+                    <p class="small text-muted">Distance: {{ app.distance2 }} KM</p>
+                </div>
+                {% endif %}
+                <p><strong>Status:</strong> <span style="color: var(--success);">{{ app.status }} (College Verified)</span></p>
+            </div>
+        </div>
+
+        <!-- Documents Section -->
+        <h3 style="margin: 2rem 0 1rem; font-size: 1.1rem;">Verified Documents</h3>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 3rem;">
+            <div>
+                <label style="font-size: 0.8rem; color: var(--text-muted);">Enrollment Proof</label>
+                {% if app.student.enrollment_proof %}
+                <a href="{{ app.student.enrollment_proof.url }}" target="_blank">
+                    <img src="{{ app.student.enrollment_proof.url }}" style="width: 100%; border-radius: 0.5rem; border: 1px solid rgba(255,255,255,0.1);">
+                </a>
+                {% endif %}
+            </div>
+            <div>
+                <label style="font-size: 0.8rem; color: var(--text-muted);">College ID Proof</label>
+                {% if app.id_proof %}
+                <a href="{{ app.id_proof.url }}" target="_blank">
+                    <img src="{{ app.id_proof.url }}" style="width: 100%; border-radius: 0.5rem; border: 1px solid rgba(255,255,255,0.1);">
+                </a>
+                {% endif %}
+            </div>
+            <div>
+                <label style="font-size: 0.8rem; color: var(--text-muted);">Profile Photo</label>
+                {% if app.student.profile %}
+                <a href="{{ app.student.profile.url }}" target="_blank">
+                    <img src="{{ app.student.profile.url }}" style="width: 100%; border-radius: 0.5rem; border: 1px solid rgba(255,255,255,0.1);">
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="background: rgba(99, 102, 241, 0.1); padding: 2rem; border-radius: 1rem; border: 1px solid var(--primary);">
+            <h3 style="margin-bottom: 1.5rem;">RTO Decision</h3>
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div id="rejectBox" style="display: none; margin-bottom: 1.5rem;">
+                    <label>Rejection Reason</label>
+                    <textarea name="reason" class="form-control" rows="2" placeholder="Specify why the RTO is rejecting this..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" name="action" value="approve" class="btn btn-primary" style="flex: 2; background: var(--success); font-size: 1.1rem; padding: 1rem;">
+                        ✅ Issue SmartPass Card
+                    </button>
+                    <button type="button" onclick="document.getElementById('rejectBox').style.display='block'; document.getElementById('rejectConfirm').style.display='block'; this.style.display='none'" class="btn btn-outline" style="flex: 1; border-color: var(--error); color: var(--error);">
+                        Reject Application
+                    </button>
+                </div>
+
+                <div id="rejectConfirm" style="display: none; margin-top: 1rem;">
+                    <button type="submit" name="action" value="reject" class="btn" style="background: var(--error); color: white; width: 100%; padding: 0.8rem;">Confirm RTO Rejection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

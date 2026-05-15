@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-5">
+                <h1 class="fw-bold mb-0">{% if target_user %}Edit User Profile{% else %}Add New User Form{% endif %}</h1>
+                <p class="text-muted">{% if target_user %}Modify account details for {{ target_user.email }}{% else %}Create a new system account{% endif %}</p>
+            </div>
+
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white p-4">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-user-edit me-2"></i>User Details</h5>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">Email Address</label>
+                                <input type="email" name="email" class="form-control form-control-lg rounded-3" 
+                                       value="{{ target_user.email|default:'' }}" required {% if target_user %}readonly{% endif %}>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">Full Name</label>
+                                <input type="text" name="fullname" class="form-control form-control-lg rounded-3" 
+                                       value="{{ target_user.fullname|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">Phone Number</label>
+                                <input type="text" name="phone" class="form-control form-control-lg rounded-3" 
+                                       value="{{ target_user.phone|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">Role</label>
+                                <select name="role" id="roleSelect" class="form-select form-select-lg rounded-3" required onchange="toggleFields()">
+                                    <option value="student" {% if target_user.role == 'student' %}selected{% endif %}>Student</option>
+                                    <option value="staff" {% if target_user.role == 'staff' %}selected{% endif %}>College Staff</option>
+                                    <option value="rto" {% if target_user.role == 'rto' %}selected{% endif %}>RTO</option>
+                                    <option value="conductor" {% if target_user.role == 'conductor' %}selected{% endif %}>Conductor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">Account Status</label>
+                                <select name="status" class="form-select form-select-lg rounded-3" required>
+                                    <option value="active" {% if target_user.status == 'active' %}selected{% endif %}>Active</option>
+                                    <option value="inactive" {% if target_user.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                                </select>
+                            </div>
+
+                            <!-- Student Specific Fields -->
+                            <div id="studentFields" class="row g-4 mt-1" style="display: none;">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">College Name</label>
+                                    <input type="text" name="college_name" class="form-control rounded-3" value="{{ target_user.college_name|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">Student ID</label>
+                                    <input type="text" name="student_id_number" class="form-control rounded-3" value="{{ target_user.student_id_number|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">Course</label>
+                                    <input type="text" name="course" class="form-control rounded-3" value="{{ target_user.course|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">Year of Study</label>
+                                    <select name="year_of_study" class="form-select rounded-3">
+                                        <option value="" {% if not target_user.year_of_study %}selected{% endif %}>Select Year</option>
+                                        <option value="1st Year" {% if target_user.year_of_study == '1st Year' %}selected{% endif %}>1st Year</option>
+                                        <option value="2nd Year" {% if target_user.year_of_study == '2nd Year' %}selected{% endif %}>2nd Year</option>
+                                        <option value="3rd Year" {% if target_user.year_of_study == '3rd Year' %}selected{% endif %}>3rd Year</option>
+                                        <option value="4th Year" {% if target_user.year_of_study == '4th Year' %}selected{% endif %}>4th Year</option>
+                                        <option value="Final Year" {% if target_user.year_of_study == 'Final Year' %}selected{% endif %}>Final Year</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Staff Specific Fields -->
+                            <div id="staffFields" class="row g-4 mt-1" style="display: none;">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">College Name</label>
+                                    <input type="text" name="college_name_staff" class="form-control rounded-3" value="{{ target_user.college_name|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">Position</label>
+                                    <input type="text" name="position" class="form-control rounded-3" value="{{ target_user.position|default:'' }}">
+                                </div>
+                            </div>
+
+                            <!-- RTO Specific Fields -->
+                            <div id="rtoFields" class="row g-4 mt-1" style="display: none;">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-bold text-dark">RTO Office / Place</label>
+                                    <input type="text" name="rto_place" class="form-control rounded-3" value="{{ target_user.rto_place|default:'' }}">
+                                </div>
+                            </div>
+
+                            <!-- Conductor Specific Fields -->
+                            <div id="conductorFields" class="row g-4 mt-1" style="display: none;">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">Vehicle Name / Bus Number</label>
+                                    <input type="text" name="vehicle_name" class="form-control rounded-3" value="{{ target_user.vehicle_name|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark">Assigned Route</label>
+                                    <input type="text" name="conductor_route" class="form-control rounded-3" value="{{ target_user.route|default:'' }}">
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <hr class="my-3 opacity-10">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-dark">Address</label>
+                                <textarea name="address" class="form-control rounded-3" rows="2" required>{{ target_user.address|default:'' }}</textarea>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-dark">Password {% if target_user %}(Leave blank to keep current){% endif %}</label>
+                                <input type="password" name="password" class="form-control form-control-lg rounded-3" 
+                                       {% if not target_user %}required{% endif %}>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold shadow-sm">
+                                <i class="fas fa-save me-2"></i> {% if target_user %}Update User Account{% else %}Create User Account{% endif %}
+                            </button>
+                            <a href="{% url 'admin_user_list' %}" class="btn btn-light btn-lg rounded-pill py-3 fw-bold">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFields() {
+    const role = document.getElementById('roleSelect').value;
+    const student = document.getElementById('studentFields');
+    const staff = document.getElementById('staffFields');
+    const rto = document.getElementById('rtoFields');
+    const conductor = document.getElementById('conductorFields');
+
+    // Hide all
+    student.style.display = 'none';
+    staff.style.display = 'none';
+    rto.style.display = 'none';
+    conductor.style.display = 'none';
+
+    // Show selected
+    if (role === 'student') student.style.display = 'flex';
+    else if (role === 'staff') staff.style.display = 'flex';
+    else if (role === 'rto') rto.style.display = 'flex';
+    else if (role === 'conductor') conductor.style.display = 'flex';
+}
+
+// Set initial state
+toggleFields();
+</script>
+
+<style>
+    .rounded-4 { border-radius: 1.5rem !important; }
+    .form-control, .form-select { border-color: #e2e8f0; border-width: 2px; }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.1); }
+</style>
+{% endblock %}

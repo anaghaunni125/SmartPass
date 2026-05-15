@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5 routes-page">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold mb-0 text-white">System Routes & Fares</h1>
+        <p class="text-muted">Available bus routes and standard fare information</p>
+    </div>
+
+    <div class="row g-5">
+
+        <!-- AVAILABLE ROUTES TABLE -->
+        <div class="col-lg-8">
+
+            <div class="card glass border-0 rounded-4 route-card">
+
+                <div class="card-header bg-transparent pt-4 pb-2 border-0 px-4">
+                    <h5 class="mb-0 fw-bold text-accent">
+                        <i class="fas fa-route me-2"></i>
+                        Available Routes
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle routes-table mb-0">
+
+                            <thead>
+                                <tr>
+                                    <th class="text-muted small text-uppercase ps-3">No.</th>
+                                    <th class="text-muted small text-uppercase">Source</th>
+                                    <th class="text-muted small text-uppercase">Destination</th>
+                                    <th class="text-muted small text-uppercase">Distance</th>
+                                    <th class="text-muted small text-uppercase text-end pe-3">Fare (₹)</th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="text-white">
+
+                                {% for route in routes %}
+
+                                <tr>
+
+                                    <td class="ps-3 text-muted">
+                                        {{ forloop.counter }}
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        {{ route.source }}
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        {{ route.destination }}
+                                    </td>
+
+                                    <td>
+                                        <span class="distance-badge">
+                                            {{ route.distance }} km
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end pe-3 fw-bold text-success">
+                                        ₹{{ route.fare }}
+                                    </td>
+
+                                </tr>
+
+                                {% empty %}
+
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        No routes registered yet.
+                                    </td>
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FARE INFORMATION CARD -->
+        <div class="col-lg-4">
+
+            <div class="card glass border-0 rounded-4 p-4 h-100 info-card">
+
+                <h5 class="fw-bold mb-4 text-accent">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Fare Information
+                </h5>
+
+                <div class="info-section">
+
+                    <label class="info-label">
+                        Standard Fare
+                    </label>
+
+                    <h2 class="fw-bold text-white mb-1">
+                        ₹{{ settings.standard_fare|default:"20.00" }}
+                    </h2>
+
+                    <p class="small text-muted">
+                        Applicable for non-student travel
+                    </p>
+
+                </div>
+
+                <hr class="divider">
+
+                <div class="info-section">
+
+                    <label class="info-label">
+                        Student Concession
+                    </label>
+
+                    <h3 class="fw-bold text-success mb-1">
+                        {{ settings.concession_rate|default:"50" }}% OFF
+                    </h3>
+
+                    <p class="small text-muted">
+                        Only for verified students with an active SmartPass
+                    </p>
+
+                </div>
+
+                <div class="tip-box">
+
+                    <p class="small mb-0 text-muted">
+
+                        <i class="fas fa-user-graduate me-2 text-primary"></i>
+
+                        Students must
+                        <span class="text-white fw-bold">
+                            apply for a concession
+                        </span>
+                        through their dashboard to benefit from reduced rates.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* PAGE WIDTH */
+
+.routes-page{
+max-width:1200px;
+}
+
+/* CARD STYLING */
+
+.route-card{
+border-radius:18px;
+}
+
+.info-card{
+border-radius:18px;
+}
+
+/* TABLE SPACING */
+
+.routes-table th{
+padding:16px 12px;
+}
+
+.routes-table td{
+padding:18px 12px;
+}
+
+/* TABLE ROW SEPARATION */
+
+.routes-table tbody tr{
+border-bottom:1px solid rgba(255,255,255,0.06);
+}
+
+/* HOVER EFFECT */
+
+.table-hover tbody tr:hover{
+background:rgba(255,255,255,0.04);
+transition:.2s;
+}
+
+/* DISTANCE BADGE */
+
+.distance-badge{
+background:rgba(99,102,241,0.2);
+color:var(--accent);
+padding:6px 14px;
+border-radius:30px;
+font-weight:600;
+font-size:0.85rem;
+}
+
+/* INFO CARD */
+
+.info-section{
+margin-bottom:25px;
+}
+
+.info-label{
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:1px;
+color:#9ca3af;
+display:block;
+margin-bottom:5px;
+}
+
+.divider{
+opacity:.1;
+margin:25px 0;
+}
+
+/* TIP BOX */
+
+.tip-box{
+margin-top:25px;
+padding:18px;
+border-radius:12px;
+background:rgba(255,255,255,0.04);
+}
+
+/* ACCENT COLOR */
+
+.text-accent{
+color:var(--accent)!important;
+}
+
+</style>
+
+{% endblock %}

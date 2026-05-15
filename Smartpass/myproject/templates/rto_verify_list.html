@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - RTO Review List{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h2 style="color: var(--primary);">Verified Applications</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Applications verified by College Staff, awaiting RTO approval.</p>
+        </div>
+        <a href="{% url 'rto_dashboard' %}" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;">
+                    <th style="padding: 1rem; color: var(--text-muted);">Student & College</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Route Detail</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Distance</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Timestamp</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;">
+                        <strong>{{ app.student.fullname }}</strong><br>
+                        <small style="color: var(--accent);">{{ app.student.college_name }}</small>
+                    </td>
+                    <td style="padding: 1rem;">{{ app.source }} → {{ app.destination }}</td>
+                    <td style="padding: 1rem;">{{ app.distance }} KM</td>
+                    <td style="padding: 1rem;">{{ app.created_at|date:"M d, H:i" }}</td>
+                    <td style="padding: 1rem;">
+                        <a href="{% url 'rto_process_application' app.pk %}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Review & Issue Pass</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 3rem; text-align: center; color: var(--text-muted);">No verified applications pending review.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

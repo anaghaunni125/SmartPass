@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Recharge Wallet{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 2rem auto;">
+    <div class="card glass border-0 rounded-4 shadow-2xl p-4 p-md-5">
+        <h2 class="mb-5 text-white fw-bold text-center">
+            <i class="fas fa-wallet text-accent me-3"></i> Recharge Wallet
+        </h2>
+        
+        <div class="glass mb-5 p-4 rounded-4 text-center border-0" style="background: rgba(34, 211, 238, 0.1);">
+            <p class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-1">Available Balance</p>
+            <p class="h1 fw-800 text-white mb-0">₹{{ user.wallet_balance }}</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1 mb-3">Select Amount</label>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <label class="w-100 cursor-pointer">
+                        <input type="radio" name="amount" value="100" class="d-none" required onclick="updateSelected(this)">
+                        <div class="amount-btn glass">₹100</div>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <label class="w-100 cursor-pointer">
+                        <input type="radio" name="amount" value="200" class="d-none" onclick="updateSelected(this)">
+                        <div class="amount-btn glass">₹200</div>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <label class="w-100 cursor-pointer">
+                        <input type="radio" name="amount" value="500" class="d-none" onclick="updateSelected(this)">
+                        <div class="amount-btn glass">₹500</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group mb-5">
+                <label class="form-label text-muted small text-uppercase fw-bold letter-spacing-1">Custom Amount</label>
+                <div class="position-relative">
+                    <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted fw-bold">₹</span>
+                    <input type="number" name="custom_amount" id="custom_amount" class="form-control glass text-white border-1 rounded-3 ps-5 py-3" placeholder="Min 10" oninput="clearRadio()">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 fw-bold border-0 shadow-lg" style="background: linear-gradient(to right, #6366f1, #4f46e5);">
+                <i class="fas fa-lock me-2"></i>Secure Recharge
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .amount-btn {
+        padding: 1.25rem 0.5rem;
+        border-radius: 1rem;
+        text-align: center;
+        font-weight: 700;
+        color: white;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    input[type="radio"]:checked + .amount-btn {
+        background: var(--accent) !important;
+        color: #0f172a;
+        transform: scale(1.1);
+        box-shadow: 0 10px 20px rgba(34, 211, 238, 0.3);
+    }
+
+    .amount-btn:hover {
+        border-color: var(--accent);
+        background: rgba(255,255,255,0.05);
+    }
+    
+    .cursor-pointer { cursor: pointer; }
+    .fw-800 { font-weight: 800; }
+</style>
+
+<script>
+    function updateSelected(el) {
+        document.getElementById('custom_amount').value = el.value;
+    }
+
+    function clearRadio() {
+        const radios = document.getElementsByName('amount');
+        radios.forEach(r => r.checked = false);
+    }
+</script>
+{% endblock %}

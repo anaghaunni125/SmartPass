@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Secure Payment{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-card {
+        max-width: 500px;
+        margin: 3rem auto;
+        padding: 2.5rem;
+        background: var(--card-bg);
+        border-radius: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    }
+
+    .payment-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .payment-header .icon {
+        width: 64px;
+        height: 64px;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: var(--primary);
+        font-size: 1.5rem;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .payment-amount {
+        background: rgba(34, 211, 238, 0.05);
+        border: 1px dashed rgba(34, 211, 238, 0.3);
+        padding: 1rem;
+        border-radius: 1rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .method-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .method-item {
+        cursor: pointer;
+    }
+
+    .method-item input[type="radio"] {
+        display: none;
+    }
+
+    .method-box {
+        background: rgba(255, 255, 255, 0.02);
+        border: 2px solid rgba(255, 255, 255, 0.05);
+        border-radius: 1rem;
+        padding: 1.25rem 0.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        color: var(--text-muted);
+    }
+
+    .method-box i {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .method-box span {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .method-item input[type="radio"]:checked + .method-box {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.1);
+        color: white;
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        transform: translateY(-3px);
+    }
+
+    /* DETAILS SECTION - HIDDEN BY DEFAULT */
+    .details-section {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+        margin-top: 1rem;
+        animation: slideDown 0.4s ease-out;
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-label {
+        color: var(--text-muted) !important;
+        font-size: 0.75rem !important;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        background: rgba(15, 23, 42, 0.5) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+        padding: 0.75rem 1rem !important;
+    }
+
+    .pay-button {
+        background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        font-weight: 700;
+        width: 100%;
+        margin-top: 2rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+    }
+
+    .pay-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    }
+
+    .d-none { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-card glass">
+    <div class="payment-header">
+        <div class="icon">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h3 class="text-white fw-bold">Secure Checkout</h3>
+    </div>
+
+    <div class="payment-amount text-center">
+        <span class="text-muted small d-block mb-1">Total to Pay</span>
+        <span class="h2 fw-bold text-accent">₹{{ amount }}</span>
+    </div>
+
+    <form method="POST" action="{% url 'process_payment' %}" id="payment-form">
+        {% csrf_token %}
+        <input type="hidden" name="payment_method" id="selected-method-input">
+
+        <p class="text-white-50 small fw-bold text-uppercase mb-3">1. Select Payment Method</p>
+        <div class="method-grid">
+            <label class="method-item" onclick="toggleDetails('upi')">
+                <input type="radio" name="payment_method_radio" value="upi" required>
+                <div class="method-box">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>UPI</span>
+                </div>
+            </label>
+            <label class="method-item" onclick="toggleDetails('card')">
+                <input type="radio" name="payment_method_radio" value="card">
+                <div class="method-box">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Card</span>
+                </div>
+            </label>
+            <label class="method-item" onclick="toggleDetails('netbanking')">
+                <input type="radio" name="payment_method_radio" value="netbanking">
+                <div class="method-box">
+                    <i class="fas fa-university"></i>
+                    <span>Bank</span>
+                </div>
+            </label>
+        </div>
+
+        <!-- THIS SECTION STAYS COMPLETELY HIDDEN UNTIL A RADIO IS CLICKED -->
+        <div id="payment-details-container" class="d-none">
+            <hr class="border-white opacity-10 mb-4">
+            <p class="text-white-50 small fw-bold text-uppercase mb-3">2. Enter Payment Details</p>
+            
+            <div class="details-section">
+                <!-- UPI Details -->
+                <div id="upi-details-box" class="d-none detail-box">
+                    <div class="mb-3">
+                        <label class="form-label">UPI ID</label>
+                        <input type="text" name="upi_id" class="form-control" placeholder="username@bank">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Security PIN</label>
+                        <input type="password" name="upi_pin" class="form-control" placeholder="4-digit PIN" maxlength="4">
+                    </div>
+                </div>
+
+                <!-- Card Details -->
+                <div id="card-details-box" class="d-none detail-box">
+                    <div class="mb-3">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" name="card_number" class="form-control" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">
+                            <label class="form-label">Expiry (MM/YY)</label>
+                            <input type="text" name="expiry" class="form-control" placeholder="MM/YY">
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label">CVV</label>
+                            <input type="password" name="cvv" class="form-control" placeholder="123" maxlength="3">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Netbanking Details -->
+                <div id="netbanking-details-box" class="d-none detail-box">
+                    <div class="mb-2">
+                        <label class="form-label">Choose your Bank</label>
+                        <select name="bank" class="form-select form-control">
+                            <option value="" selected disabled>Select Bank</option>
+                            <option value="sbi">State Bank of India</option>
+                            <option value="hdfc">HDFC Bank</option>
+                            <option value="icici">ICICI Bank</option>
+                            <option value="axis">Axis Bank</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="pay-button" id="pay-button-label">
+                    Confirm and Pay ₹{{ amount }}
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'recharge_wallet' %}" class="text-muted small text-decoration-none">
+            <i class="fas fa-chevron-left me-1"></i> Cancel and return
+        </a>
+    </div>
+</div>
+
+<script>
+    function toggleDetails(method) {
+        // Set the hidden real input for the form
+        document.getElementById('selected-method-input').value = method;
+
+        // Show the main container
+        document.getElementById('payment-details-container').classList.remove('d-none');
+
+        // Hide all boxes first
+        document.querySelectorAll('.detail-box').forEach(box => {
+            box.classList.add('d-none');
+        });
+
+        // Show the specific box
+        document.getElementById(method + '-details-box').classList.remove('d-none');
+
+        // Update button text
+        const btn = document.getElementById('pay-button-label');
+        if(method === 'upi') btn.innerHTML = '<i class="fas fa-lock me-2"></i> Pay via UPI';
+        else if(method === 'card') btn.innerHTML = '<i class="fas fa-lock me-2"></i> Pay via Card';
+        else btn.innerHTML = '<i class="fas fa-lock me-2"></i> Proceed to Bank';
+    }
+</script>
+{% endblock %}

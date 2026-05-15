@@ -1,0 +1,438 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Dashboard{% endblock %}
+
+{% block extra_css %}
+
+.dashboard-grid{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:2rem;
+align-items:start;
+}
+
+/* WALLET CARD */
+
+.stats-card{
+background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(34,211,238,.25));
+padding:2rem 2.5rem;
+border-radius:18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:2rem;
+}
+
+.stat-item h3{
+font-size:.8rem;
+color:var(--text-muted);
+text-transform:uppercase;
+letter-spacing:1px;
+margin-bottom:6px;
+}
+
+.stat-item p{
+font-size:2.7rem;
+font-weight:800;
+color:white;
+margin:0;
+}
+
+/* ACTION BUTTONS */
+
+.action-btns{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:1.2rem;
+margin-bottom:2rem;
+}
+
+.action-btns .btn{
+padding:1rem;
+font-size:.95rem;
+border-radius:12px;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:.6rem;
+font-weight:600;
+}
+
+/* CARDS */
+
+.glass-card{
+padding:1.8rem;
+border-radius:18px;
+margin-bottom:2rem;
+}
+
+/* TABLE */
+
+.table thead th{
+font-size:.75rem;
+color:var(--text-muted);
+text-transform:uppercase;
+letter-spacing:.5px;
+border:none;
+}
+
+.table tbody tr{
+border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.table tbody tr:hover{
+background:rgba(255,255,255,.03);
+}
+
+/* STATUS BADGES */
+
+.badge-pill{
+padding:5px 12px;
+border-radius:20px;
+font-size:.7rem;
+font-weight:700;
+}
+
+.badge-pending{
+background:rgba(245,158,11,.15);
+color:#fbbf24;
+}
+
+.badge-approved{
+background:rgba(16,185,129,.15);
+color:#34d399;
+}
+
+.badge-rejected{
+background:rgba(239,68,68,.15);
+color:#f87171;
+}
+
+/* SIDEBAR */
+
+.sidebar .glass-card{
+padding:1.8rem;
+}
+
+.profile-avatar{
+width:80px;
+height:80px;
+border-radius:50%;
+background:linear-gradient(45deg,var(--primary),var(--accent));
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:1.8rem;
+color:white;
+font-weight:700;
+margin:auto;
+}
+
+/* TRANSACTIONS */
+
+.tx-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:.8rem 0;
+border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.tx-item:last-child{
+border-bottom:none;
+}
+
+/* HOVER EFFECT */
+
+.glass-card:hover{
+transform:translateY(-3px);
+transition:.3s;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:992px){
+
+.dashboard-grid{
+grid-template-columns:1fr;
+}
+
+.action-btns{
+grid-template-columns:1fr;
+}
+
+}
+
+.text-accent{color:var(--accent)!important;}
+.xsmall{font-size:.8rem;}
+.letter-spacing-1{letter-spacing:1px;}
+
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-grid">
+
+<!-- MAIN CONTENT -->
+
+<div class="main-content">
+
+<div class="stats-card glass">
+
+<div class="stat-item">
+<h3>Wallet Balance</h3>
+<p>₹{{ user.wallet_balance }}</p>
+</div>
+
+<a href="{% url 'recharge_wallet' %}" class="btn btn-light fw-bold">
+<i class="fas fa-plus-circle"></i> Recharge
+</a>
+
+</div>
+
+
+<div class="action-btns">
+
+<a href="{% url 'apply_concession' %}" class="btn btn-primary text-white border-0"
+style="background:linear-gradient(to right,#6366f1,#4f46e5);">
+<i class="fas fa-paper-plane"></i>
+Apply Concession
+</a>
+
+<a href="{% url 'travel_history' %}" class="btn glass text-white border-0">
+<i class="fas fa-history"></i>
+Travel History
+</a>
+
+</div>
+
+
+<div class="glass-card glass">
+
+<h4 class="mb-4 text-white fw-bold">
+<i class="fas fa-file-invoice text-accent me-2"></i>
+Recent Applications
+</h4>
+
+{% if applications %}
+
+<div class="table-responsive">
+
+<table class="table align-middle mb-0">
+
+<thead>
+<tr>
+<th class="ps-0">Route</th>
+<th>Date</th>
+<th class="text-end pe-0">Status</th>
+</tr>
+</thead>
+
+<tbody class="text-white">
+
+{% for app in applications %}
+
+<tr>
+<td class="ps-0 fw-bold">{{ app.source }} → {{ app.destination }}</td>
+
+<td class="text-muted">
+{{ app.created_at|date:"M d, Y" }}
+</td>
+
+<td class="text-end pe-0">
+<span class="badge-pill badge-{{ app.status|lower }}">
+{{ app.status }}
+</span>
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<div class="text-center py-5">
+<i class="fas fa-folder-open fa-3x text-muted opacity-25 mb-3"></i>
+<p class="text-muted small">
+No applications found.
+<a href="{% url 'apply_concession' %}" class="text-accent text-decoration-none">
+Apply now
+</a>
+</p>
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+{% with approved_app=applications|first %}
+{% if approved_app.status == 'Approved' %}
+
+<div class="glass-card glass text-center"
+style="border:1px solid rgba(34,211,238,.3);">
+
+<h5 class="text-accent fw-bold mb-4">Active SmartPass</h5>
+
+{% if approved_app.qr_code %}
+
+<div class="bg-white p-3 rounded-4 shadow-lg mb-4 d-inline-block">
+<img src="{{ approved_app.qr_code.url }}"
+style="width:160px;height:160px;object-fit:contain;">
+</div>
+
+{% endif %}
+
+<p style="font-family:'JetBrains Mono',monospace;
+font-size:1.3rem;
+font-weight:800;
+letter-spacing:4px;
+color:white;">
+{{ approved_app.pass_id }}
+</p>
+
+<p class="small text-muted mb-4">
+{{ approved_app.source }} ↔ {{ approved_app.destination }}
+</p>
+
+<a href="{% url 'view_smartpass' %}"
+class="btn btn-primary w-100 rounded-3 py-2 fw-bold border-0"
+style="background:var(--accent);color:#0f172a;">
+
+<i class="fas fa-id-card me-2"></i>
+View Full Card
+
+</a>
+
+</div>
+
+{% endif %}
+{% endwith %}
+
+
+
+<div class="glass-card glass text-center">
+
+{% if user.profile %}
+
+<img src="{{ user.profile.url }}"
+style="width:80px;height:80px;border-radius:50%;object-fit:cover;">
+
+{% else %}
+
+<div class="profile-avatar">
+{{ user.fullname|slice:":1" }}
+</div>
+
+{% endif %}
+
+<h5 class="text-white fw-bold mt-3 mb-1">
+{{ user.fullname }}
+</h5>
+
+<p class="text-muted xsmall mb-4 text-uppercase fw-bold letter-spacing-1">
+{{ user.course }} • Year {{ user.year_of_study }}
+</p>
+
+
+<div class="d-grid gap-2 mb-4">
+
+<div class="d-flex justify-content-between xsmall">
+<span class="text-muted">Student ID</span>
+<span class="text-white fw-bold">{{ user.student_id_number }}</span>
+</div>
+
+<div class="d-flex justify-content-between xsmall">
+<span class="text-muted">College</span>
+<span class="text-white fw-bold text-end ms-2">
+{{ user.college_name }}
+</span>
+</div>
+
+</div>
+
+<a href="{% url 'profile' %}"
+class="btn glass w-100 text-muted xsmall py-2">
+
+<i class="fas fa-user-edit me-2"></i>
+Edit Profile
+
+</a>
+
+</div>
+
+
+
+<div class="glass-card glass mb-0">
+
+<h5 class="text-accent fw-bold mb-4">
+<i class="fas fa-exchange-alt me-2"></i>
+Transactions
+</h5>
+
+{% if transactions %}
+
+{% for tx in transactions|slice:":5" %}
+
+<div class="tx-item">
+
+<div>
+
+<p class="mb-0 fw-bold small text-white">
+{{ tx.transaction_type }}
+</p>
+
+<p class="mb-0 xsmall text-muted">
+{{ tx.timestamp|date:"M d, H:i" }}
+</p>
+
+</div>
+
+<p class="mb-0 fw-bold
+{% if tx.transaction_type == 'Recharge' %}
+text-success
+{% else %}
+text-white
+{% endif %}">
+
+{% if tx.transaction_type == 'Recharge' %}
++
+{% else %}
+-
+{% endif %}
+
+₹{{ tx.amount }}
+
+</p>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<p class="text-muted xsmall text-center py-4">
+No recent activity.
+</p>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

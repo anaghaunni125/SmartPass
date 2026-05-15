@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Welcome{% endblock %}
+
+{% block extra_css %}
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 0;
+    min-height: 70vh;
+}
+
+.hero h1 {
+    font-size: 5rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(to right, white, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -2px;
+}
+
+.hero p {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    max-width: 700px;
+    margin-bottom: 3rem;
+    line-height: 1.6;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-top: 5rem;
+    width: 100%;
+}
+
+.feature-card {
+    padding: 2.5rem;
+    border-radius: 1.5rem;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: left;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--accent);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.feature-card h3 {
+    margin-bottom: 1rem;
+    color: var(--accent);
+}
+
+.feature-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>SmartPass Revolution</h1>
+    <p>The ultimate digital companion for student travel. Apply for concessions, manage your wallet, and travel with a simple scan.</p>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">Register Now</a>
+        <a href="{% url 'login' %}" class="btn btn-outline" style="padding: 1rem 2rem; font-size: 1.1rem;">Login</a>
+    </div>
+
+    <div class="features">
+        <div class="feature-card glass">
+            <h3>Digital Concession</h3>
+            <p>Apply for travel passes from the comfort of your home. No more long queues at the office.</p>
+        </div>
+        <div class="feature-card glass">
+            <h3>Smart Wallet</h3>
+            <p>Instant recharge and automatic fare deduction. Track every transaction in real-time.</p>
+        </div>
+        <div class="feature-card glass">
+            <h3>Contactless Travel</h3>
+            <p>Show your digital ID or QR code to the conductor. Fast, secure, and modern.</p>
+        </div>
+        <div class="feature-card glass">
+            <h3>Live Tracking</h3>
+            <p>Check your application status and travel history anytime, anywhere.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

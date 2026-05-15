@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card glass border-0 rounded-4 overflow-hidden">
+                <div class="card-header border-0 bg-transparent py-4 text-center">
+                    <h2 class="mb-0 fw-bold text-white"><i class="fas fa-bus-alt me-2 text-accent"></i>Conductor Dashboard</h2>
+                    <p class="mb-0 text-muted mt-2">Route: {{ user.route }} | Vehicle: {{ user.vehicle_name }}</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <h4 class="fw-bold mb-4 text-center text-white">Validate SmartPass</h4>
+
+                    <!-- Step 1: Enter Pass ID -->
+                    <form method="GET" action="{% url 'conductor_dashboard' %}" class="d-flex gap-2 mb-4">
+                        <input type="text" name="pass_id" class="form-control form-control-lg glass border-1 text-white" 
+                               placeholder="Enter or Scan Pass ID" 
+                               value="{{ pass_id|default:'' }}" required>
+                        <button type="submit" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+
+                    {% if student_info %}
+                    <!-- Step 2: Student Found – Select Route -->
+                    <div class="student-details p-4 glass rounded-4 border-0 animate__animated animate__fadeIn">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="flex-shrink-0">
+                                {% if student_info.profile %}
+                                <img src="{{ student_info.profile.url }}" class="rounded-circle shadow" width="80" height="80" style="object-fit: cover; border: 3px solid var(--primary);">
+                                {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 80px; height: 80px; font-size: 2rem;">
+                                    {{ student_info.fullname|first }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1 ms-4">
+                                <h4 class="mb-1 fw-bold text-white">{{ student_info.fullname }}</h4>
+                                <p class="text-muted mb-0 small"><i class="fas fa-university me-1"></i> {{ student_info.college_name }}</p>
+                                <span class="badge bg-success rounded-pill mt-2">Active SmartPass</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <div class="p-3 glass rounded-3 border-0">
+                                    <small class="text-muted d-block mb-1 text-uppercase fw-bold small">Wallet Balance</small>
+                                    <h4 class="mb-0 text-accent">₹{{ student_info.wallet_balance }}</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{% url 'conductor_process_pass' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="pass_id" value="{{ pass_id }}">
+
+                            <!-- Route Selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-white mb-2">Select Travel Route</label>
+                                {% if routes %}
+                                <select name="route_id" class="form-select form-select-lg glass text-white border-1 rounded-3" required id="routeSelector" onchange="showFare(this)">
+                                    <option value="" style="background: var(--card-bg);">-- Choose a route --</option>
+                                    {% for route in routes %}
+                                    <option value="{{ route.id }}"
+                                            data-source="{{ route.source }}"
+                                            data-dest="{{ route.destination }}"
+                                            data-fare="{{ route.fare }}"
+                                            style="background: var(--card-bg);">
+                                        {{ route.source }} → {{ route.destination }} ({{ route.distance }} km)
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div id="fareDisplay" class="mt-3 p-3 rounded-3 glass border-success d-none">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span class="fw-bold text-white">Route Fare to Deduct:</span>
+                                        <span class="fw-bold fs-5 text-success" id="fareAmount">₹0.00</span>
+                                    </div>
+                                    <small class="text-muted">This amount will be deducted from the student's wallet.</small>
+                                </div>
+                                {% else %}
+                                <div class="alert alert-warning rounded-3 py-2 small">
+                                    <i class="fas fa-exclamation-triangle me-1"></i> No routes defined yet.
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-lg w-100 py-3 rounded-3 shadow fw-bold" {% if not routes %}disabled{% endif %}>
+                                <i class="fas fa-check-circle me-2"></i> Confirm & Deduct Fare
+                            </button>
+                        </form>
+                    </div>
+
+                    {% elif pass_id %}
+                    <div class="alert glass border-warning text-center py-4 animate__animated animate__shakeX">
+                        <i class="fas fa-exclamation-triangle fa-3x mb-3 text-warning"></i>
+                        <h5 class="fw-bold text-white">Invalid SmartPass</h5>
+                        <p class="mb-0 text-muted">No approved application found for ID: <strong>{{ pass_id }}</strong></p>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5 opacity-50">
+                        <i class="fas fa-qrcode fa-5x mb-3 text-accent"></i>
+                        <p class="lead text-white">Ready to scan student passes</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="{% url 'dashboard' %}" class="btn btn-link text-decoration-none text-muted">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Main Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-soft-success { background-color: rgba(40, 167, 69, 0.1); }
+    .fs-small { font-size: 0.75rem; vertical-align: middle; }
+    .rounded-4 { border-radius: 1.5rem !important; }
+</style>
+<script>
+function showFare(select) {
+    const opt = select.options[select.selectedIndex];
+    const fareDisplay = document.getElementById('fareDisplay');
+    const fareAmount = document.getElementById('fareAmount');
+    if (opt.value) {
+        const fare = parseFloat(opt.dataset.fare || 0);
+        fareAmount.textContent = '₹' + fare.toFixed(2);
+        fareDisplay.classList.remove('d-none');
+    } else {
+        fareDisplay.classList.add('d-none');
+    }
+}
+</script>
+{% endblock %}

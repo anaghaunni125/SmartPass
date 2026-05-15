@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Register{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="card">
+        <h2 style="margin-bottom: 2rem; text-align: center; color: var(--primary);">System Registration</h2>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="fullname" class="form-control" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" class="form-control" required placeholder="john@example.com">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone" class="form-control" required placeholder="+91 9876543210">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <textarea name="address" class="form-control" rows="2" required placeholder="Full residential address"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Select Role</label>
+                <select name="role" id="roleSelect" class="form-control" required onchange="toggleFields()">
+                    <option value="student">Student</option>
+                    <option value="staff">College Staff</option>
+                    <option value="rto">RTO Officer</option>
+                    <option value="conductor">Conductor</option>
+                </select>
+            </div>
+
+            <!-- Student Specific Fields -->
+            <div id="studentFields">
+                <div class="form-group">
+                    <label>College Name</label>
+                    <input type="text" name="college_name" class="form-control" placeholder="University of Technology">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Student ID</label>
+                        <input type="text" name="student_id" class="form-control" placeholder="ID-2024-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Course</label>
+                        <input type="text" name="course" class="form-control" placeholder="B.Tech Computer Science">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Year of Study</label>
+                    <select name="year" class="form-control">
+                        <option value="" disabled selected>Select Year</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                        <option value="Final Year">Final Year</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Enrollment Proof (Image/PDF)</label>
+                    <input type="file" name="enrollment_proof" class="form-control" accept="image/*,application/pdf">
+                    <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem;">Upload fee receipt or enrollment certificate.</p>
+                </div>
+            </div>
+
+            <!-- Staff Specific Fields -->
+            <div id="staffFields" style="display: none;">
+                <div class="form-group">
+                    <label>College Name</label>
+                    <input type="text" name="college_name_staff" class="form-control" placeholder="University Department">
+                </div>
+                <div class="form-group">
+                    <label>Position</label>
+                    <input type="text" name="position" class="form-control" placeholder="e.g. Administrator, Professor">
+                </div>
+            </div>
+
+            <!-- RTO Specific Fields -->
+            <div id="rtoFields" style="display: none;">
+                <div class="form-group">
+                    <label>RTO Office / Place</label>
+                    <input type="text" name="rto_place" class="form-control" placeholder="e.g. Mumbai West">
+                </div>
+                <div class="form-group">
+                    <label>RTO ID Proof / Document</label>
+                    <input type="file" name="rto_proof" class="form-control" accept="image/*,application/pdf">
+                </div>
+            </div>
+
+            <!-- Conductor Specific Fields -->
+            <div id="conductorFields" style="display: none;">
+                <div class="form-group">
+                    <label>Vehicle Name / Bus Number</label>
+                    <input type="text" name="vehicle_name" class="form-control" placeholder="e.g. MH-01-AB-1234">
+                </div>
+                <div class="form-group">
+                    <label>Assigned Route</label>
+                    <input type="text" name="conductor_route" class="form-control" placeholder="e.g. Route 402 - Borivali to Thane">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Profile Picture</label>
+                <input type="file" name="profile" class="form-control" accept="image/*">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Create Account</button>
+        </form>
+        <p style="text-align: center; margin-top: 1.5rem; color: var(--text-muted);">
+            Already have an account? <a href="{% url 'login' %}" style="color: var(--primary); text-decoration: none;">Login here</a>
+        </p>
+    </div>
+</div>
+
+<script>
+function toggleFields() {
+    const role = document.getElementById('roleSelect').value;
+    const student = document.getElementById('studentFields');
+    const staff = document.getElementById('staffFields');
+    const rto = document.getElementById('rtoFields');
+    const conductor = document.getElementById('conductorFields');
+
+    // Hide all
+    student.style.display = 'none';
+    staff.style.display = 'none';
+    rto.style.display = 'none';
+    conductor.style.display = 'none';
+
+    // Show selected
+    if (role === 'student') student.style.display = 'block';
+    else if (role === 'staff') staff.style.display = 'block';
+    else if (role === 'rto') rto.style.display = 'block';
+    else if (role === 'conductor') conductor.style.display = 'block';
+}
+
+// Set initial state
+window.onload = toggleFields;
+</script>
+{% endblock %}

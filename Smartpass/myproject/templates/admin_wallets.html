@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-start mb-5">
+        <div>
+            <h1 class="fw-bold mb-0">Student Wallet Monitoring</h1>
+            <p class="text-muted">Monitor student balances and recharge wallets</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-link text-muted text-decoration-none">
+            <i class="fas fa-arrow-left me-1"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white p-4">
+                <i class="fas fa-wallet fa-2x opacity-50 mb-3"></i>
+                <h2 class="fw-bold mb-1">₹{{ total_wallet_value|floatformat:2 }}</h2>
+                <p class="mb-0 opacity-75 small">Total System Wallet Value</p>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Top 5 Wallets</h6>
+                    {% for u in top_users %}
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center fw-bold" style="width:32px;height:32px;">{{ u.fullname|first|upper }}</div>
+                            <span class="small fw-bold">{{ u.fullname }}</span>
+                            <span class="badge bg-light text-secondary border rounded-pill px-2 small">{{ u.role }}</span>
+                        </div>
+                        <span class="fw-bold text-primary">₹{{ u.wallet_balance }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">No data yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- All Users Wallet Table -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">All User Wallets</h5>
+                    <form method="GET" class="d-flex gap-2">
+                        <input type="text" name="search" class="form-control form-control-sm rounded-pill" 
+                               placeholder="Search by name or email" value="{{ search_query }}">
+                        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Search</button>
+                    </form>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">User</th>
+                                    <th>Role</th>
+                                    <th>Balance</th>
+                                    <th class="text-end pe-4">Recharge</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in users_list %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold">{{ u.fullname }}</div>
+                                        <div class="text-muted small">{{ u.email }}</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border rounded-pill px-2">{{ u.role|capfirst }}</span></td>
+                                    <td>
+                                        <span class="fw-bold {% if u.wallet_balance > 100 %}text-success{% elif u.wallet_balance > 0 %}text-warning{% else %}text-danger{% endif %}">
+                                            ₹{{ u.wallet_balance }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button class="btn btn-outline-primary btn-sm rounded-pill px-3"
+                                                data-bs-toggle="modal" data-bs-target="#rechargeModal{{ u.id }}">
+                                            <i class="fas fa-plus-circle me-1"></i> Recharge
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Recharge Modal -->
+                                <div class="modal fade" id="rechargeModal{{ u.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                                        <div class="modal-content border-0 shadow rounded-4">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h6 class="modal-title fw-bold">Recharge: {{ u.fullname }}</h6>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form method="POST" action="{% url 'admin_recharge_user_wallet' u.id %}">
+                                                {% csrf_token %}
+                                                <div class="modal-body py-3">
+                                                    <p class="small text-muted mb-2">Current Balance: <strong>₹{{ u.wallet_balance }}</strong></p>
+                                                    <div class="d-flex gap-2 mb-3">
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill flex-fill"
+                                                                onclick="document.getElementById('amount{{ u.id }}').value=100">₹100</button>
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill flex-fill"
+                                                                onclick="document.getElementById('amount{{ u.id }}').value=200">₹200</button>
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill flex-fill"
+                                                                onclick="document.getElementById('amount{{ u.id }}').value=500">₹500</button>
+                                                    </div>
+                                                    <div class="input-group">
+                                                        <span class="input-group-text bg-light border-0">₹</span>
+                                                        <input type="number" id="amount{{ u.id }}" name="amount" 
+                                                               class="form-control border-0 bg-light" 
+                                                               placeholder="Custom Amount" required min="1">
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-0 pt-0">
+                                                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">
+                                                        Confirm Recharge
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        No users found for "{{ search_query }}"
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Recharges -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white py-3 border-0">
+                    <h5 class="mb-0 fw-bold">Recent Recharges</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% for txn in recent_recharges %}
+                    <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+                        <div>
+                            <div class="fw-bold small">{{ txn.user.fullname }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ txn.timestamp|date:"M d, H:i" }}</div>
+                        </div>
+                        <span class="fw-bold text-success">+₹{{ txn.amount }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5 opacity-50">
+                        <i class="fas fa-history fa-3x mb-3"></i>
+                        <p class="small">No recharges yet</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-4 { border-radius: 1.25rem !important; }
+</style>
+{% endblock %}

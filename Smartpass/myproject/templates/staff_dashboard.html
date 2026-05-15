@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 class="text-white fw-bold">Welcome, {{ user.fullname }}</h2>
+    <p class="text-muted small">College Staff at <strong class="text-white">{{ user.college_name }}</strong></p>
+</div>
+
+<!-- Statistics Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <div class="card glass" style="text-align: center; border:0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">Total Applications</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--accent); margin-bottom: 0;">{{ total_apps }}</p>
+    </div>
+    <div class="card glass" style="text-align: center; border:0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">Pending</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--warning); margin-bottom: 0;">{{ pending_apps }}</p>
+    </div>
+    <div class="card glass" style="text-align: center; border:0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">Verified</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--success); margin-bottom: 0;">{{ verified_apps }}</p>
+    </div>
+    <div class="card glass" style="text-align: center; border:0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">Rejected</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--error); margin-bottom: 0;">{{ rejected_apps }}</p>
+    </div>
+</div>
+
+<div class="card glass border-0">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 class="text-white fw-bold">Recent Actions</h3>
+        <a href="{% url 'staff_verify_applications' %}" class="btn btn-primary shadow">Verify Applications</a>
+    </div>
+    
+    <div style="color: var(--text-muted); font-size: 0.95rem;">
+        <p>You can monitor student enrollment and verify concession applications here. Only students registered under <strong class="text-white">{{ user.college_name }}</strong> will appear in your verification list.</p>
+    </div>
+</div>
+{% endblock %}

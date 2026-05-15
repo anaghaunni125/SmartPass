@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - Verify Applications{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h2 style="color: var(--primary);">Student Applications</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Review and verify student concessions for {{ user.college_name }}</p>
+        </div>
+        <a href="{% url 'staff_dashboard' %}" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;">
+                    <th style="padding: 1rem; color: var(--text-muted);">Student Name</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Course/Year</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Route</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Date</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Status</th>
+                    <th style="padding: 1rem; color: var(--text-muted);">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.8rem;">
+                            {% if app.student.profile %}
+                                <img src="{{ app.student.profile.url }}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">
+                                    {{ app.student.fullname|slice:":1" }}
+                                </div>
+                            {% endif %}
+                            {{ app.student.fullname }}
+                        </div>
+                    </td>
+                    <td style="padding: 1rem;">{{ app.student.course }}<br><small style="color: var(--text-muted);">{{ app.student.year_of_study }}</small></td>
+                    <td style="padding: 1rem;">{{ app.source }} → {{ app.destination }}</td>
+                    <td style="padding: 1rem;">{{ app.created_at|date:"M d, Y" }}</td>
+                    <td style="padding: 1rem;">
+                        {% if app.status == 'Pending' %}
+                            <span style="color: var(--warning);">Pending</span>
+                        {% elif app.status == 'Verified' %}
+                            <span style="color: var(--success);">Verified</span>
+                        {% elif app.status == 'Rejected' %}
+                            <span style="color: var(--error);">Rejected</span>
+                        {% else %}
+                            <span style="color: var(--accent);">{{ app.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem;">
+                        <a href="{% url 'staff_process_application' app.pk %}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Review</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 3rem; text-align: center; color: var(--text-muted);">No applications found for your college.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

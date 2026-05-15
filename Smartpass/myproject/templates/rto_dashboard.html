@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartPass - RTO Dashboard{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 class="text-white fw-bold">RTO Control Center</h2>
+    <p class="text-muted small">Regional Transport Office - Official Panel</p>
+</div>
+
+<!-- Statistics Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <div class="card glass" style="text-align: center; border-0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">Total Applications</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--accent); margin-bottom: 0;">{{ total_apps }}</p>
+    </div>
+    <div class="card glass" style="text-align: center; border-0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">Verified (Pending RTO)</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--warning); margin-bottom: 0;">{{ verified_apps }}</p>
+    </div>
+    <div class="card glass" style="text-align: center; border-0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">SmartPasses Issued</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--success); margin-bottom: 0;">{{ approved_apps }}</p>
+    </div>
+    <div class="card glass" style="text-align: center; border-0;">
+        <h3 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem; text-uppercase; font-weight: 700;">Total Rejected</h3>
+        <p style="font-size: 2.5rem; font-weight: 700; color: var(--error); margin-bottom: 0;">{{ rejected_apps }}</p>
+    </div>
+</div>
+
+<div class="card glass border-0">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 class="text-white fw-bold">Operational Tasks</h3>
+        <a href="{% url 'rto_verify_list' %}" class="btn btn-primary shadow">Review Applications</a>
+    </div>
+    
+    <div style="color: var(--text-muted); font-size: 0.95rem;">
+        <p>You are responsible for the <span class="text-white fw-bold">final approval</span> of travel concessions. After your approval, a unique SmartPass ID and QR code will be generated for the student automatically.</p>
+    </div>
+</div>
+{% endblock %}
